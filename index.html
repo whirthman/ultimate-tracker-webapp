@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Journal App</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-nav: #ffffff;
+            --bg-card: #ffffff;
+            --bg-trade: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --gradient-from: #dbeafe;
+            --gradient-to: #bfdbfe;
+            --profit-green: #22c55e;
+            --loss-red: #ef4444;
+        }
+
+        .dark {
+            --bg-body: #111827;
+            --bg-nav: #1f2937;
+            --bg-card: #1f2937;
+            --bg-trade: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border-color: #374151;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --gradient-from: #3b82f6;
+            --gradient-to: #1d4ed8;
+            --profit-green: #86efac;
+            --loss-red: #f87171;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .confetti {
+            animation: fall 2s ease-in-out infinite;
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: var(--profit-green);
+            border-radius: 9999px;
+            opacity: 0;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%) scale(1);
+            z-index: 50;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px var(--shadow-color);
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease-in-out;
+            opacity: 1;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 0.375rem;
+            color: var(--text-secondary);
+            transition: transform 0.2s, background-color 0.2s, color 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--gradient-from);
+            color: var(--gradient-to);
+            transform: translateY(-2px);
+        }
+
+        @media (min-width: 640px) {
+            .nav-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        .katex {
+            font-size: 1.1em;
+            white-space: nowrap;
+        }
+
+        .katex-display {
+            white-space: nowrap;
+        }
+        
+        .dark .bg-gradient-to-br {
+            background-image: linear-gradient(to bottom right, var(--bg-card), var(--bg-trade));
+        }
+
+        .dark .text-blue-800 {
+            color: #93c5fd;
+        }
+
+        .dark .text-green-600 {
+            color: #86efac;
+        }
+
+        .dark .text-red-600 {
+            color: #f87171;
+        }
+
+        .overflow-x-auto {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
+    <div id="message-container" class="z-50"></div>
+    <div id="confetti-container" class="z-40"></div>
+    <div id="modal-container" class="hidden"></div>
+    <nav class="sticky top-0 z-50 bg-white dark:bg-gray-800 shadow-md">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center py-4 space-y-2 sm:space-y-0">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-gray-900 dark:text-white">Trade Journal</span>
+                </div>
+                <div class="flex flex-wrap justify-center space-x-2">
+                    <button onclick="navigateTo('dashboard')" class="nav-btn">Dashboard</button>
+                    <button onclick="navigateTo('add-trade')" class="nav-btn">Add Trade</button>
+                    <button onclick="navigateTo('journal')" class="nav-btn">Journal</button>
+                    <button onclick="navigateTo('strategy')" class="nav-btn">Strategy</button>
+                    <button onclick="toggleDarkMode()" class="nav-btn">
+                        <svg id="sun-icon" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1m-16 0H3m15.364 6.364l-.707.707M6.343 6.343l-.707-.707m12.728 0l-.707-.707M6.343 17.657l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg id="moon-icon" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main id="app-content" class="px-2 md:px-0">
+        </main>
+    <script src="script.js"></script>
+</body>
+</html>
